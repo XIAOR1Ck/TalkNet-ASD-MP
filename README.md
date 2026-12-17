@@ -14,7 +14,7 @@ This is a lightweight version of the [TalkNet-ASD](https://github.com/TaoRuijie/
 
 ---
 ### flags
-`--out` : output folder. default: <video>_asd
+`--out` : output folder. default: {video}_asd
 `--model`: model path. default: download from Huggingface
 `--device`: auto | cuda | cpu
 `--wav`: pre-extracted 16 kHz mono wav (skips ffmpeg) 
