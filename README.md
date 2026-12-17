@@ -15,15 +15,27 @@ This is a lightweight version of the [TalkNet-ASD](https://github.com/TaoRuijie/
 ---
 ### flags
 `--out` : output folder. default: {video}_asd
+
 `--model`: model path. default: download from Huggingface
+
 `--device`: auto | cuda | cpu
+
 `--wav`: pre-extracted 16 kHz mono wav (skips ffmpeg) 
+
 `--det-stride`: run face detection every N frames
+
 `--det-conf`: minimum detection confidence
+
 `--face-model`: local MediaPipe face detector .tflite (default: auto-download)
+
 `--no-cuts`: disable histogram cut detection(used in place of scenedetect step) 
+
 `--cut-thr`: Bhattacharyya distance for a cut
+
 `--min-track`: sets minimum number of frames for face to be present to count as detection
+
 `--min-track`: minimum no of faces for detection. default: 1
+
 `--fast`: fewer scoring window sizes (faster, a bit less stable)
+
 `--visualize`: write annotated video to output folder
