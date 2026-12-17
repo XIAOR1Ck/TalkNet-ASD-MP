@@ -1,0 +1,34 @@
+[project]
+name = "talknet-asd-mp"
+version = "0.1.0"
+description = "Modified Talknet ASD with Mediapipe"
+readme = "README.md"
+authors = [
+    { name = "Suresh Acharya", email = "sureshach.off@gmail.com" }
+]
+requires-python = ">=3.9"
+dependencies = [
+    "torch==2.5.1",
+    "torchvision==0.20.1",
+    "torchaudio==2.5.1",
+    "numpy<2",
+    "scipy",
+    "scikit-learn",
+    "tqdm",
+    "opencv-python",
+    "python_speech_features",
+    "gdown<5.0",
+    "youtube-dl",
+    "mediapipe>=1.4.0",
+    "huggingface-hub>=1.8.0",
+]
+
+[[tool.uv.index]]
+name = "pytorch-cu124"
+url = "https://download.pytorch.org/whl/cu124"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu124" }
+torchvision = { index = "pytorch-cu124" }
+torchaudio = { index = "pytorch-cu124" }   
