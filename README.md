@@ -10,6 +10,7 @@ This is a lightweight version of the [TalkNet-ASD](https://github.com/TaoRuijie/
 ## USAGE
 ### Install Dependencies
 `uv sync`
+### Run
 `uv run cli.py [ags] {video}`
 
 ---
