@@ -1,3 +1,4 @@
+
 """
 Lightweight TalkNet-ASD pipeline.
 
@@ -282,9 +283,14 @@ def visualize(video, wav, tracks, scores, out_path, w, h, total):
         for k, f in enumerate(t["frame"]):
             per_frame.setdefault(int(f), []).append((ti, k))
     tmp = out_path + ".noaudio.mp4"
-    vw = cv2.VideoWriter(tmp, cv2.VideoWriter_fourcc(*"mp4v"), FPS, (w, h))
+    vw = None
     for f, frame in tqdm(frames_25fps(video), total=total, desc="render"):
         frame = frame.copy()
+        if vw is None:  # size from the real frame, not CAP_PROP (differs for rotated videos)
+            fh, fw = frame.shape[:2]
+            vw = cv2.VideoWriter(tmp, cv2.VideoWriter_fourcc(*"mp4v"), FPS, (fw, fh))
+            if not vw.isOpened():
+                raise RuntimeError("cv2.VideoWriter could not open (mp4v codec missing?)")
         for ti, k in per_frame.get(f, []):
             t, sc = tracks[ti], scores[ti][k]
             s, x, y = t["s"][k], t["x"][k], t["y"][k]
@@ -293,7 +299,8 @@ def visualize(video, wav, tracks, scores, out_path, w, h, total):
             cv2.putText(frame, f"{sc:.1f}", (int(x - s), int(y - s) - 8),
                         cv2.FONT_HERSHEY_SIMPLEX, 0.8, col, 2)
         vw.write(frame)
-    vw.release()
+    if vw is not None:
+        vw.release()
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", tmp, "-i", wav,
                     "-c:v", "copy", "-c:a", "aac", "-shortest", out_path], check=True)
     os.remove(tmp)
@@ -308,7 +315,7 @@ def main():
     ap.add_argument("--device", default="auto", help="auto | cuda | cpu")
     ap.add_argument("--wav", default=None, help="pre-extracted 16 kHz mono wav (skips ffmpeg)")
     ap.add_argument("--det-stride", type=int, default=1, help="run face detection every N frames")
-    ap.add_argument("--det-conf", type=float, default=0.8)
+    ap.add_argument("--det-conf", type=float, default=0.5)
     ap.add_argument("--face-model", default=None,
                     help="local MediaPipe face detector .tflite (default: auto-download)")
     ap.add_argument("--no-cuts", action="store_true", help="disable histogram cut detection")
@@ -338,9 +345,13 @@ def main():
                              args.face_model, not args.no_cuts, args.cut_thr)
     tracks = build_tracks(dets, cuts, max(10, args.det_stride * 2), args.min_track,
                           args.min_face, 0.5)
-    print(f"{len(dets)} frames, {len(cuts)} cuts, {len(tracks)} face tracks")
+    with_faces = sum(1 for d in dets if d)
+    print(f"{len(dets)} frames, faces detected in {with_faces}, {len(cuts)} cuts, {len(tracks)} face tracks")
     if not tracks:
-        print("No face tracks found.")
+        print("No usable face tracks -> no scoring and no annotated video. "
+              "Try a lower --det-conf, --det-stride 1, --no-cuts, or a lower --min-track.")
+        with open(os.path.join(out, "asd_result.json"), "w") as f:
+            json.dump({"fps": FPS, "tracks": []}, f)
         return
 
     # crop
